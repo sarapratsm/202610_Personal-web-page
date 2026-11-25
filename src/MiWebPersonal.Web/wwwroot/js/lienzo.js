@@ -168,9 +168,9 @@ function trazarCurva(ctx, puntos) {
  * @param {number} x - La coordenada x del centro del gradiente.
  * @param {number} y - La coordenada y del centro del gradiente.
  * @param {number} radio - El radio exterior del gradiente: debe cubrir toda la mancha, porque fuera de él se repite el último color (transparente).
- * @param {number} h - El tono del color (0-360).
- * @param {number} s - La saturación del color, en porcentaje.
- * @param {number} l - La luminosidad del color, en porcentaje.
+ * @param {number} h - Hue: el tono del color (0-360).
+ * @param {number} s - Saturation: la saturación del color, en porcentaje.
+ * @param {number} l - Lightness; la luminosidad del color, en porcentaje.
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/createRadialGradient
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasGradient/addColorStop
  */
