@@ -248,7 +248,7 @@ function pintarLienzo(ctx, x, y, paleta) {
         trazarCurva(ctx, puntos);
         aplicarGradiente(ctx, x, y, radioMaximoCapa, h, s, l, OPACIDAD * FACTOR_OPACIDAD_CAPA ** i);
         pintarRelleno(ctx);
-        if (i === indiceCapaExterior) pintarContorno(ctx, h, s, l, OPACIDAD_CONTORNO * FACTOR_OPACIDAD_CAPA);
+        if (i === indiceCapaExterior) pintarContorno(ctx, h, s, l, OPACIDAD_CONTORNO * FACTOR_OPACIDAD_CAPA ** i);
 
     }
 
