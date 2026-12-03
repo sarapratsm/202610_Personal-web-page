@@ -11,18 +11,20 @@ const NUMERO_PUNTOS = 10; //Número de puntos que se crean para formar la curva.
 
 const RADIO_MINIMO = 20;
 const RADIO_MAXIMO = 40;
-const VARIACION_RADIO_MINIMA = 10;
-const VARIACION_RADIO_MAXIMA = 50;
+
+const VARIACION_PORCENTUAL_RADIO = 0.3;
 const VARIACION_TONO = 8;
 const VARIACION_SATURACION = 5;
 const VARIACION_LUMINOSIDAD = 5;
 const OPACIDAD = 0.5; //Opacidad de la pintura. Cuanto más baja, más transparente será la pintura y más se mezclará con los colores de fondo y con otras pinturas.
 
-const GRUESO_CONTORNO = 3; //Grosor del contorno de la pintura. Cuanto más alto, más grueso será el contorno y más se notará la forma de la pintura.
-const VARIACION_GRUESO_CONTORNO = 2.5; //Variación aleatoria del grosor del contorno de la pintura. Cuanto más alto, más variará el grosor del contorno y más irregular será la forma de la pintura.
+const GRUESO_CONTORNO = 2; //Grosor del contorno de la pintura. Cuanto más alto, más grueso será el contorno y más se notará la forma de la pintura.
+const VARIACION_GRUESO_CONTORNO = 2; //Variación aleatoria del grosor del contorno de la pintura. Cuanto más alto, más variará el grosor del contorno y más irregular será la forma de la pintura.
 const OPACIDAD_CONTORNO = OPACIDAD / 3;
-const OSCURECER_CONTORNO = 15;
+const OSCURECER_CONTORNO = 5;
 
+const NUMERO_CAPAS = 3; //Número de capas de pintura que se superponen para crear la mancha. Cuantas más capas, más opaca será la mancha y más se mezclará con los colores de fondo y con otras manchas.
+const VARIACION_PORCENTUAL_RADIO_CAPA = 0.8;
 const COMPOSICION = 'multiply'; //Modo de composición de la pintura. https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation
 
 // Paleta de colores
@@ -117,9 +119,10 @@ function crearPuntos(cx, cy, radio, n) {
     let puntos = []
     for (let i = 0; i < n; i++) {
         const angle = (i / n) * 2 * Math.PI;
+        const factor = decimalAleatorio(1 - VARIACION_PORCENTUAL_RADIO, 1 + VARIACION_PORCENTUAL_RADIO);
         puntos[i] = {
-            x: cx + Math.cos(angle) * (radio + enteroAleatorio(VARIACION_RADIO_MINIMA, VARIACION_RADIO_MAXIMA)),
-            y: cy + Math.sin(angle) * (radio + enteroAleatorio(VARIACION_RADIO_MINIMA, VARIACION_RADIO_MAXIMA))
+            x: cx + Math.cos(angle) * (radio * factor),
+            y: cy + Math.sin(angle) * (radio * factor)
         };
     }
     return puntos;
@@ -201,7 +204,7 @@ function pintarRelleno(ctx) {
  */
 function pintarContorno(ctx, h, s, l) {
     ctx.lineWidth = decimalAleatorio(GRUESO_CONTORNO - VARIACION_GRUESO_CONTORNO, GRUESO_CONTORNO + VARIACION_GRUESO_CONTORNO)
-    const colorContorno = `hsla(${h}, ${s}%, ${l-OSCURECER_CONTORNO}%, ${OPACIDAD_CONTORNO})`;
+    const colorContorno = `hsla(${h}, ${s}%, ${l - OSCURECER_CONTORNO}%, ${OPACIDAD_CONTORNO})`;
     ctx.strokeStyle = colorContorno;
     ctx.stroke();
 }
@@ -227,13 +230,17 @@ function pintarLienzo(ctx, x, y, paleta) {
     const s = color.s + variacionSaturacion;
     const l = color.l + variacionLuminosidad;
 
-    const puntos = crearPuntos(x, y, radio, NUMERO_PUNTOS);
-    ctx.globalCompositeOperation = COMPOSICION; //Para que los colores se mezclen al superponerse
-    trazarCurva(ctx, puntos);
-    aplicarGradiente(ctx, x, y, RADIO_MAXIMO + VARIACION_RADIO_MAXIMA, h, s, l);
+    for (let i = 0; i < NUMERO_CAPAS; i++) {
+        const radioCapa = radio * VARIACION_PORCENTUAL_RADIO_CAPA ** i;
+        const radioMaximoCapa = radioCapa * (1 + VARIACION_PORCENTUAL_RADIO);
+        const puntos = crearPuntos(x, y, radioCapa, NUMERO_PUNTOS);
+        ctx.globalCompositeOperation = COMPOSICION; //Para que los colores se mezclen al superponerse
+        trazarCurva(ctx, puntos);
+        aplicarGradiente(ctx, x, y, radioMaximoCapa, h, s, l);
 
-    pintarRelleno(ctx);
-    pintarContorno(ctx, h, s, l);
+        pintarRelleno(ctx);
+    }
+    //pintarContorno(ctx, h, s, l);
 
 
 }
