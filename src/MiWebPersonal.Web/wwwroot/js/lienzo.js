@@ -9,8 +9,8 @@ const MAX_TONO_HSLA = 360; //Valor máximo de tono en el modelo de color HSL. ht
 //Constantes de configuración
 const NUMERO_PUNTOS = 10; //Número de puntos que se crean para formar la curva. Cuantos más puntos, más suave será la curva, pero más costoso será dibujarla.
 
-const RADIO_MINIMO = 20;
-const RADIO_MAXIMO = 40;
+const RADIO_BASE = 50; //Radio medio de cada mancha, en píxeles CSS.
+const VARIACION_PORCENTUAL_RADIO_BASE = 0.5; //Cuánto varía el radio de una mancha a otra.
 
 const VARIACION_PORCENTUAL_RADIO = 0.3;
 const VARIACION_TONO = 8;
@@ -221,7 +221,7 @@ function pintarContorno(ctx, h, s, l) {
  * @see https://developer.mozilla.org/es/docs/Learn_web_development/Core/Scripting/Events
  */
 function pintarLienzo(ctx, x, y, paleta) {
-    const radio = enteroAleatorio(RADIO_MINIMO, RADIO_MAXIMO);
+    const radio = RADIO_BASE * decimalAleatorio(1 - VARIACION_PORCENTUAL_RADIO_BASE, 1 + VARIACION_PORCENTUAL_RADIO_BASE);
     const color = paleta[enteroAleatorio(0, paleta.length - 1)];
     const variacionTono = enteroAleatorio(-VARIACION_TONO, VARIACION_TONO);
     const variacionSaturacion = enteroAleatorio(-VARIACION_SATURACION, VARIACION_SATURACION);

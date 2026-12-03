@@ -100,7 +100,7 @@ Cada paso tiene su checklist específica. Además, antes de darlo por terminado 
 - [ ] En el modo dispositivo de F12, un toque pinta **un** círculo (no dos).
 - [ ] Con la página con scroll, el círculo sigue saliendo bajo el puntero.
 - [x] El listener solo llama a una función `salpicar(x, y)` que dibuja; no lleva todo el dibujo dentro. *(En mi código es `pintarLienzo(ctx, x, y)`.)*
-- [x] El radio está en constantes con nombre, sin números mágicos repartidos. *(`RADIO_MINIMO` y `RADIO_MAXIMO`; el rango da de 20 a 40 incluidos.)*
+- [x] El radio está en constantes con nombre, sin números mágicos repartidos. *(`RADIO_BASE` y `VARIACION_PORCENTUAL_RADIO_BASE`; el radio sale entre el 67 % y el 133 % de la base, de 20 a 40 px. Antes eran `RADIO_MINIMO` y `RADIO_MAXIMO`; se cambiaron en el paso 11 para seguir el mismo patrón de variación porcentual que los puntos.)*
 - [x] He decidido si el botón derecho o central debe pintar (`event.button`). *(Decisión 2026-11-18: solo pinta el principal, `button === 0`.)*
 - [x] El filtro del botón usa *early return* y una constante con nombre en vez del `0` suelto. *(`if (evento.button !== BOTON_PRINCIPAL) return;`)*
 - [ ] En modo dispositivo de F12, un toque con el dedo pinta (en `pointerdown` táctil, `button` vale `0`).
