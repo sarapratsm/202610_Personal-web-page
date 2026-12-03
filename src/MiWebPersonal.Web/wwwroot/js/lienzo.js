@@ -12,7 +12,7 @@ const NUMERO_PUNTOS = 10; //Número de puntos que se crean para formar la curva.
 const RADIO_BASE = 50; //Radio medio de cada mancha, en píxeles CSS.
 const VARIACION_PORCENTUAL_RADIO_BASE = 0.5; //Cuánto varía el radio de una mancha a otra.
 
-const VARIACION_PORCENTUAL_RADIO = 0.3;
+const VARIACION_PORCENTUAL_RADIO = 0.3; //Cuánto se aleja cada punto de la forma de su radio. 0.3 → cada punto entre el 70 % y el 130 % del radio de su capa.
 const VARIACION_TONO = 8;
 const VARIACION_SATURACION = 5;
 const VARIACION_LUMINOSIDAD = 5;
@@ -20,12 +20,12 @@ const OPACIDAD = 0.5; //Opacidad de la pintura. Cuanto más baja, más transpare
 
 const GRUESO_CONTORNO = 2; //Grosor del contorno de la pintura. Cuanto más alto, más grueso será el contorno y más se notará la forma de la pintura.
 const VARIACION_GRUESO_CONTORNO = 2; //Variación aleatoria del grosor del contorno de la pintura. Cuanto más alto, más variará el grosor del contorno y más irregular será la forma de la pintura.
-const OPACIDAD_CONTORNO = OPACIDAD /4;
+const OPACIDAD_CONTORNO = OPACIDAD / 4;
 const OSCURECER_CONTORNO = 5;
 
 const NUMERO_CAPAS = 3; //Número de capas de pintura que se superponen para crear la mancha. Cuantas más capas, más opaca será la mancha y más se mezclará con los colores de fondo y con otras manchas.
-const FACTOR_RADIO_CAPA = 1.2; //Cada capa mide 1,2 veces la anterior: la capa 0 es la más pequeña y la última, la más grande.
-const FACTOR_OPACIDAD_CAPA = 0.5; //Cada capa tiene la mitad de opacidad que la anterior: la capa pequeña del centro es la más intensa.
+const FACTOR_RADIO_CAPA = 1.5; //Cada capa mide FACTOR_RADIO_CAPA veces la anterior. Mayor que 1: la capa 0 es la más pequeña y la última, la exterior. Menor que 1: al revés.
+const FACTOR_OPACIDAD_CAPA = 0.7; //Cada capa tiene FACTOR_OPACIDAD_CAPA veces la opacidad de la anterior. Menor que 1: la capa 0 es la más intensa.
 const COMPOSICION = 'multiply'; //Modo de composición de la pintura. https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation
 
 // Paleta de colores
@@ -107,16 +107,19 @@ function mostrarDimensiones(lienzo) {
 }
 
 /**
- * Crea un array de puntos distribuidos uniformemente en un círculo con centro (cx, cy) y radio especificado.
- * @param {number} cx - La coordenada x del centro del círculo.
- * @param {number} cy - La coordenada y del centro del círculo.
- * @param {number} radio - El radio del círculo.
+ * Crea un array de puntos repartidos alrededor de un centro (cx, cy), a ángulos iguales y a una distancia aleatoria cercana al radio.
+ * Cada punto cae entre (1 - VARIACION_PORCENTUAL_RADIO) y (1 + VARIACION_PORCENTUAL_RADIO) veces el radio, así la forma sale irregular pero proporcional a su tamaño.
+ * @param {number} cx - La coordenada x del centro.
+ * @param {number} cy - La coordenada y del centro.
+ * @param {number} radio - El radio medio de la forma.
  * @param {number} n - El número de puntos a crear.
+ * @returns {Array<{x: number, y: number}>} Los puntos, en orden de ángulo creciente.
  */
 function crearPuntos(cx, cy, radio, n) {
-    //Usaremos coordenadas polares para crear los puntos de manera uniforme en un círculo.
-    //x = cx + cos(ángulo) * radio
-    //y = cy + sin(ángulo) * radio
+    //Usaremos coordenadas polares: cada punto es un ángulo y una distancia al centro.
+    //x = cx + cos(ángulo) * distancia
+    //y = cy + sin(ángulo) * distancia
+    //La x y la y comparten la misma distancia; si no, el punto se desvía de la dirección de su ángulo.
     let puntos = []
     for (let i = 0; i < n; i++) {
         const angle = (i / n) * 2 * Math.PI;
@@ -175,7 +178,7 @@ function trazarCurva(ctx, puntos) {
  * @param {number} h - Hue: el tono del color (0-360).
  * @param {number} s - Saturation: la saturación del color, en porcentaje.
  * @param {number} l - Lightness; la luminosidad del color, en porcentaje.
- * @param {number} opacidad
+ * @param {number} opacidad - La opacidad en el centro del degradado, de 0 (transparente) a 1 (opaco).
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/createRadialGradient
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasGradient/addColorStop
  */
@@ -203,7 +206,7 @@ function pintarRelleno(ctx) {
  * @param {number} h - El tono del color (0-360).
  * @param {number} s - La saturación del color, en porcentaje.
  * @param {number} l - La luminosidad del color de la mancha, en porcentaje (antes de oscurecerla para el contorno).
- * @param {number} opacidad
+ * @param {number} opacidad - La opacidad del contorno, de 0 (transparente) a 1 (opaco).
  */
 function pintarContorno(ctx, h, s, l, opacidad) {
     ctx.lineWidth = decimalAleatorio(GRUESO_CONTORNO - VARIACION_GRUESO_CONTORNO, GRUESO_CONTORNO + VARIACION_GRUESO_CONTORNO)
@@ -214,7 +217,9 @@ function pintarContorno(ctx, h, s, l, opacidad) {
 
 
 /**
- * Pinta un lienzo con una forma geométrica en las coordenadas especificadas.
+ * Pinta una mancha de acuarela en las coordenadas especificadas.
+ * La mancha son NUMERO_CAPAS formas irregulares superpuestas, cada una con FACTOR_RADIO_CAPA veces el radio y FACTOR_OPACIDAD_CAPA veces la opacidad de la anterior.
+ * Solo la capa exterior lleva contorno de pigmento.
  * @param {CanvasRenderingContext2D} ctx - El contexto del canvas.
  * @param {number} x - La coordenada x del centro de la forma.
  * @param {number} y - La coordenada y del centro de la forma.
@@ -233,6 +238,14 @@ function pintarLienzo(ctx, x, y, paleta) {
     const s = color.s + variacionSaturacion;
     const l = color.l + variacionLuminosidad;
     ctx.globalCompositeOperation = COMPOSICION; //Para que los colores se mezclen al superponerse
+    //La capa exterior (la única con contorno) depende de si las capas crecen o encogen con el índice.
+    let indiceCapaExterior;
+
+    if (FACTOR_RADIO_CAPA > 1) {
+        indiceCapaExterior = NUMERO_CAPAS - 1;
+    } else {
+        indiceCapaExterior = 0;
+    }
 
     for (let i = 0; i < NUMERO_CAPAS; i++) {
         const radioCapa = radio * FACTOR_RADIO_CAPA ** i;
@@ -241,8 +254,10 @@ function pintarLienzo(ctx, x, y, paleta) {
         trazarCurva(ctx, puntos);
         aplicarGradiente(ctx, x, y, radioMaximoCapa, h, s, l, OPACIDAD * FACTOR_OPACIDAD_CAPA ** i);
         pintarRelleno(ctx);
-        pintarContorno(ctx, h, s, l, OPACIDAD_CONTORNO * FACTOR_OPACIDAD_CAPA ** i);
+        if (i === indiceCapaExterior) pintarContorno(ctx, h, s, l, OPACIDAD_CONTORNO * FACTOR_OPACIDAD_CAPA);
+
     }
+
 
 
 }
