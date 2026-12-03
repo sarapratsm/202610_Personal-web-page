@@ -239,13 +239,7 @@ function pintarLienzo(ctx, x, y, paleta) {
     const l = color.l + variacionLuminosidad;
     ctx.globalCompositeOperation = COMPOSICION; //Para que los colores se mezclen al superponerse
     //La capa exterior (la única con contorno) depende de si las capas crecen o encogen con el índice.
-    let indiceCapaExterior;
-
-    if (FACTOR_RADIO_CAPA > 1) {
-        indiceCapaExterior = NUMERO_CAPAS - 1;
-    } else {
-        indiceCapaExterior = 0;
-    }
+    const indiceCapaExterior = FACTOR_RADIO_CAPA > 1 ? NUMERO_CAPAS - 1 : 0;
 
     for (let i = 0; i < NUMERO_CAPAS; i++) {
         const radioCapa = radio * FACTOR_RADIO_CAPA ** i;
