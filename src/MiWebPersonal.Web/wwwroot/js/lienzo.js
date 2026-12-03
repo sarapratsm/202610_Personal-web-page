@@ -24,8 +24,8 @@ const OPACIDAD_CONTORNO = OPACIDAD /4;
 const OSCURECER_CONTORNO = 5;
 
 const NUMERO_CAPAS = 3; //Número de capas de pintura que se superponen para crear la mancha. Cuantas más capas, más opaca será la mancha y más se mezclará con los colores de fondo y con otras manchas.
-const VARIACION_PORCENTUAL_RADIO_CAPA = 1.2;
-const VARIACION_PORCENTUAL_OPACIDAD_CAPA = 0.5;
+const FACTOR_RADIO_CAPA = 1.2; //Cada capa mide 1,2 veces la anterior: la capa 0 es la más pequeña y la última, la más grande.
+const FACTOR_OPACIDAD_CAPA = 0.5; //Cada capa tiene la mitad de opacidad que la anterior: la capa pequeña del centro es la más intensa.
 const COMPOSICION = 'multiply'; //Modo de composición de la pintura. https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation
 
 // Paleta de colores
@@ -235,13 +235,13 @@ function pintarLienzo(ctx, x, y, paleta) {
     ctx.globalCompositeOperation = COMPOSICION; //Para que los colores se mezclen al superponerse
 
     for (let i = 0; i < NUMERO_CAPAS; i++) {
-        const radioCapa = radio * VARIACION_PORCENTUAL_RADIO_CAPA ** i;
+        const radioCapa = radio * FACTOR_RADIO_CAPA ** i;
         const radioMaximoCapa = radioCapa * (1 + VARIACION_PORCENTUAL_RADIO);
         const puntos = crearPuntos(x, y, radioCapa, NUMERO_PUNTOS);
         trazarCurva(ctx, puntos);
-        aplicarGradiente(ctx, x, y, radioMaximoCapa, h, s, l, OPACIDAD * VARIACION_PORCENTUAL_OPACIDAD_CAPA ** i);
+        aplicarGradiente(ctx, x, y, radioMaximoCapa, h, s, l, OPACIDAD * FACTOR_OPACIDAD_CAPA ** i);
         pintarRelleno(ctx);
-        pintarContorno(ctx, h, s, l, OPACIDAD_CONTORNO * VARIACION_PORCENTUAL_OPACIDAD_CAPA ** i);
+        pintarContorno(ctx, h, s, l, OPACIDAD_CONTORNO * FACTOR_OPACIDAD_CAPA ** i);
     }
 
 
