@@ -20,11 +20,12 @@ const OPACIDAD = 0.5; //Opacidad de la pintura. Cuanto más baja, más transpare
 
 const GRUESO_CONTORNO = 2; //Grosor del contorno de la pintura. Cuanto más alto, más grueso será el contorno y más se notará la forma de la pintura.
 const VARIACION_GRUESO_CONTORNO = 2; //Variación aleatoria del grosor del contorno de la pintura. Cuanto más alto, más variará el grosor del contorno y más irregular será la forma de la pintura.
-const OPACIDAD_CONTORNO = OPACIDAD / 3;
+const OPACIDAD_CONTORNO = OPACIDAD /4;
 const OSCURECER_CONTORNO = 5;
 
 const NUMERO_CAPAS = 3; //Número de capas de pintura que se superponen para crear la mancha. Cuantas más capas, más opaca será la mancha y más se mezclará con los colores de fondo y con otras manchas.
-const VARIACION_PORCENTUAL_RADIO_CAPA = 0.8;
+const VARIACION_PORCENTUAL_RADIO_CAPA = 1.2;
+const VARIACION_PORCENTUAL_OPACIDAD_CAPA = 0.5;
 const COMPOSICION = 'multiply'; //Modo de composición de la pintura. https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation
 
 // Paleta de colores
@@ -174,11 +175,12 @@ function trazarCurva(ctx, puntos) {
  * @param {number} h - Hue: el tono del color (0-360).
  * @param {number} s - Saturation: la saturación del color, en porcentaje.
  * @param {number} l - Lightness; la luminosidad del color, en porcentaje.
+ * @param {number} opacidad
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/createRadialGradient
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CanvasGradient/addColorStop
  */
-function aplicarGradiente(ctx, x, y, radio, h, s, l) {
-    const color = `hsla(${h}, ${s}%, ${l}%, ${OPACIDAD})`;
+function aplicarGradiente(ctx, x, y, radio, h, s, l, opacidad) {
+    const color = `hsla(${h}, ${s}%, ${l}%, ${opacidad})`;
     const colorTransparente = `hsla(${h}, ${s}%, ${l}%, 0)`;
     const gradiente = ctx.createRadialGradient(x, y, 0, x, y, radio);
     gradiente.addColorStop(0, color);
@@ -201,10 +203,11 @@ function pintarRelleno(ctx) {
  * @param {number} h - El tono del color (0-360).
  * @param {number} s - La saturación del color, en porcentaje.
  * @param {number} l - La luminosidad del color de la mancha, en porcentaje (antes de oscurecerla para el contorno).
+ * @param {number} opacidad
  */
-function pintarContorno(ctx, h, s, l) {
+function pintarContorno(ctx, h, s, l, opacidad) {
     ctx.lineWidth = decimalAleatorio(GRUESO_CONTORNO - VARIACION_GRUESO_CONTORNO, GRUESO_CONTORNO + VARIACION_GRUESO_CONTORNO)
-    const colorContorno = `hsla(${h}, ${s}%, ${l - OSCURECER_CONTORNO}%, ${OPACIDAD_CONTORNO})`;
+    const colorContorno = `hsla(${h}, ${s}%, ${l - OSCURECER_CONTORNO}%, ${opacidad})`;
     ctx.strokeStyle = colorContorno;
     ctx.stroke();
 }
@@ -229,18 +232,17 @@ function pintarLienzo(ctx, x, y, paleta) {
     const h = (color.h + variacionTono + MAX_TONO_HSLA) % MAX_TONO_HSLA;
     const s = color.s + variacionSaturacion;
     const l = color.l + variacionLuminosidad;
+    ctx.globalCompositeOperation = COMPOSICION; //Para que los colores se mezclen al superponerse
 
     for (let i = 0; i < NUMERO_CAPAS; i++) {
         const radioCapa = radio * VARIACION_PORCENTUAL_RADIO_CAPA ** i;
         const radioMaximoCapa = radioCapa * (1 + VARIACION_PORCENTUAL_RADIO);
         const puntos = crearPuntos(x, y, radioCapa, NUMERO_PUNTOS);
-        ctx.globalCompositeOperation = COMPOSICION; //Para que los colores se mezclen al superponerse
         trazarCurva(ctx, puntos);
-        aplicarGradiente(ctx, x, y, radioMaximoCapa, h, s, l);
-
+        aplicarGradiente(ctx, x, y, radioMaximoCapa, h, s, l, OPACIDAD * VARIACION_PORCENTUAL_OPACIDAD_CAPA ** i);
         pintarRelleno(ctx);
+        pintarContorno(ctx, h, s, l, OPACIDAD_CONTORNO * VARIACION_PORCENTUAL_OPACIDAD_CAPA ** i);
     }
-    //pintarContorno(ctx, h, s, l);
 
 
 }
