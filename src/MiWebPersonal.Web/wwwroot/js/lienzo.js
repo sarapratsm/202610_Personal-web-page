@@ -237,6 +237,7 @@ function pintarLienzo(ctx, x, y, paleta) {
     const h = (color.h + variacionTono + MAX_TONO_HSLA) % MAX_TONO_HSLA;
     const s = color.s + variacionSaturacion;
     const l = color.l + variacionLuminosidad;
+    ctx.save();
     ctx.globalCompositeOperation = COMPOSICION; //Para que los colores se mezclen al superponerse
     //La capa exterior (la única con contorno) depende de si las capas crecen o encogen con el índice.
     const indiceCapaExterior = FACTOR_RADIO_CAPA > 1 ? NUMERO_CAPAS - 1 : 0;
@@ -249,11 +250,8 @@ function pintarLienzo(ctx, x, y, paleta) {
         aplicarGradiente(ctx, x, y, radioMaximoCapa, h, s, l, OPACIDAD * FACTOR_OPACIDAD_CAPA ** i);
         pintarRelleno(ctx);
         if (i === indiceCapaExterior) pintarContorno(ctx, h, s, l, OPACIDAD_CONTORNO * FACTOR_OPACIDAD_CAPA ** i);
-
     }
-
-
-
+    ctx.restore();
 }
 
 
